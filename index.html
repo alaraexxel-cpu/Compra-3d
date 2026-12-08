@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alara 3D Studio | Joyería y Modelos 3D</title>
+  <script src="https://cloudflare.com"></script>
+  <style>
+    :root { --bg: #0d0d0f; --card: #16161a; --gold: #f5b942; --usdt: #26a17b; --tg: #24A1DE; --text: #f1f1f1; --muted: #9ca3af; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    header { text-align: center; padding: 30px 10px; border-bottom: 1px solid #26262c; max-width: 1000px; margin: 0 auto; }
+    h1 { color: var(--gold); margin: 0 0 8px; font-size: 1.8rem; }
+    p.sub { color: var(--muted); margin: 0 0 15px; font-size: 0.95rem; }
+    .channel-pill { display: inline-block; background: rgba(36, 161, 222, 0.15); color: var(--tg); border: 1px solid rgba(36, 161, 222, 0.4); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; text-decoration: none; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; max-width: 1000px; margin: 30px auto; }
+    .card { background: var(--card); border: 1px solid #27272f; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
+    .badge { background: rgba(245, 185, 66, 0.15); color: var(--gold); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; width: fit-content; margin-bottom: 10px; }
+    .card h2 { margin: 0 0 8px; font-size: 1.2rem; }
+    .card p { color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
+    .price-box { margin: 15px 0; font-size: 1.15rem; font-weight: bold; color: var(--gold); }
+    .btn-group { display: flex; flex-direction: column; gap: 8px; }
+    button, .btn-link { border: none; padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; text-align: center; text-decoration: none; display: block; }
+    .btn-sats { background: var(--gold); color: #000; }
+    .btn-usdt { background: var(--usdt); color: #fff; }
+    .btn-tg { background: var(--tg); color: #fff; margin-top: 10px; }
+    .btn-dl { background: #22c55e; color: #000; margin-top: 10px; }
+    .btn-sec { background: #27272f; color: #fff; margin-top: 8px; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); align-items: center; justify-content: center; padding: 20px; z-index: 100; }
+    .modal-box { background: var(--card); border: 1px solid var(--gold); border-radius: 16px; padding: 24px; max-width: 380px; width: 100%; text-align: center; }
+    #qrcode { background: #fff; padding: 14px; border-radius: 12px; width: fit-content; margin: 15px auto; }
+    .copy-box { background: #0d0d0f; color: #e5e7eb; padding: 12px; border-radius: 8px; font-size: 0.95rem; font-weight: bold; word-break: break-all; margin: 8px 0; border: 1px solid #2e2e38; }
+    .status-pill { display: inline-block; padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; background: rgba(245,185,66,0.15); color: var(--gold); margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>⚡ Alara 3D Jewelry & Assets</h1>
+  <p class="sub">Modelos 3D Profesionales (.GLB) • Descarga Directa con Satoshis o USDT</p>
+  <a href="https://t.me" target="_blank" class="channel-pill">📢 Canal Oficial: @ExxelDigital</a>
+</header>
+
+<div class="grid">
+  <div class="card">
+    <div>
+      <span class="badge">24k Gold PBR • .GLB Directo</span>
+      <h2>Sculpted Rose Flower Ring</h2>
+      <p>Anillo de rosa esculpida en oro 24k con hojas botánicas y aro calado estilo filigrana.</p>
+    </div>
+    <div>
+      <div class="price-box">$7.00 USD / 7 USDT <br><span id="sats-1" style="font-size:0.85rem; color:#9ca3af;">(calculando sats...)</span></div>
+      <div class="btn-group">
+        <button class="btn-sats" onclick="abrirModalSats('Sculpted Rose Flower Ring', 7)">⚡ Pagar con Satoshis (Descarga Directa)</button>
+        <button class="btn-usdt" onclick="abrirModalUSDT('Sculpted Rose Flower Ring', 7)">💵 Pagar 7 USDT (Binance Pay)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modalPago">
+  <div class="modal-box">
+    <h3 id="modalTitulo" style="color:var(--gold); margin-top:0;"></h3>
+    <p id="modalMonto" style="margin:5px 0; font-weight:bold; font-size:1.1rem;"></p>
+
+    <div id="vistaSats" style="display:none;">
+      <div class="status-pill" id="estadoSats">⏳ Esperando pago Lightning...</div>
+      <div id="qrcode"></div>
+      <div class="copy-box" id="invoiceStr" style="font-size:0.75rem; font-weight:normal; max-height:65px; overflow-y:auto;">Generando factura...</div>
+      <button class="btn-sats" onclick="copiarTexto(facturaActual)">Copiar Invoice Lightning</button>
+      <div id="zonaDescargaAuto"></div>
+    </div>
+
+    <div id="vistaUSDT" style="display:none;">
+      <p style="font-size:0.85rem; color:var(--muted); margin:8px 0;">Envía el monto exacto por <b>Binance Pay</b> usando mi <b>Binance ID (UID)</b> permanente:</p>
+      <div style="text-align:left; font-size:0.8rem; color:var(--gold);">Binance ID / UID:</div>
+      <div class="copy-box">1193935396</div>
+      <button class="btn-usdt" onclick="copiarTexto('1193935396')">Copiar Binance ID (1193935396)</button>
+      <a id="btnTelegram" class="btn-link btn-tg" target="_blank">✈️ Enviar capture a @Alara17 y recibir archivo</a>
+    </div>
+
+    <button class="btn-sec" onclick="cerrarModal()">Cerrar</button>
+  </div>
+</div>
+
+<script>
+  const LIGHTNING_ADDRESS = "alaraDiego@coinos.io";
+  const ARCHIVO_3D = "anillo_rosa_oro_brillante.glb";
+  let precioBTC = 95000;
+  let facturaActual = "";
+  let intervalo = null;
+
+  async function actualizarPrecioBTC() {
+    try {
+      const res = await fetch("https://coinbase.com");
+      const data = await res.json();
+      precioBTC = parseFloat(data.data.amount);
+    } catch (e) {}
+    document.getElementById("sats-1").innerText = "≈ " + usdASats(7).toLocaleString() + " sats";
+  }
+
+  function usdASats(usd) {
+    return Math.round((usd / precioBTC) * 100000000);
+  }
+
+  async function abrirModalSats(producto, usd) {
+    if (intervalo) clearInterval(intervalo);
+    const sats = usdASats(usd);
+    document.getElementById("modalPago").style.display = "flex";
+    document.getElementById("vistaSats").style.display = "block";
+    document.getElementById("vistaUSDT").style.display = "none";
+    document.getElementById("modalTitulo").innerText = producto;
+    document.getElementById("modalMonto").innerText = sats.toLocaleString() + " satoshis ($" + usd + " USD)";
+    document.getElementById("qrcode").innerHTML = "";
+    document.getElementById("zonaDescargaAuto").innerHTML = "";
+    document.getElementById("estadoSats").innerText = "⏳ Esperando pago Lightning...";
+
+    try {
+      const [user, domain] = LIGHTNING_ADDRESS.split("@");
+      const lnurlRes = await fetch("https://" + domain + "/.well-known/lnurlp/" + user);
+      const lnurlData = await lnurlRes.json();
+      const invRes = await fetch(lnurlData.callback + "?amount=" + (sats * 1000));
+      const invData = await invRes.json();
+
+      facturaActual = invData.pr;
+      document.getElementById("invoiceStr").innerText = facturaActual;
+      new QRCode(document.getElementById("qrcode"), { text: facturaActual, width: 190, height: 190 });
+
+      if (invData.verify) {
+        intervalo = setInterval(async () => {
+          try {
+            const vRes = await fetch(invData.verify);
+            const vData = await vRes.json();
+            if (vData.settled === true) {
+              clearInterval(intervalo);
+              document.getElementById("estadoSats").innerText = "✅ ¡Pago recibido en CoinOS!";
+              document.getElementById("zonaDescargaAuto").innerHTML =
+                '<a href="./' + ARCHIVO_3D + '" download="' + ARCHIVO_3D + '" class="btn-link btn-dl">⬇️ DESCARGAR ARCHIVO 3D AHORA</a>';
+            }
+          } catch (e) {}
+        }, 3000);
+      }
+    } catch (err) {
+      document.getElementById("invoiceStr").innerText = "Error generando factura Lightning.";
+    }
+  }
+
+  function abrirModalUSDT(producto, usdt) {
+    if (intervalo) clearInterval(intervalo);
+    document.getElementById("modalPago").style.display = "flex";
+    document.getElementById("vistaSats").style.display = "none";
+    document.getElementById("vistaUSDT").style.display = "block";
+    document.getElementById("modalTitulo").innerText = producto;
+    document.getElementById("modalMonto").innerText = usdt + ".00 USDT";
+    const msg = encodeURIComponent("Hola! Acabo de enviar " + usdt + " USDT a tu Binance ID (1193935396) por " + producto + ". Aquí tienes mi capture:");
+    document.getElementById("btnTelegram").href = "https://t.me" + msg;
+  }
+
+  function copiarTexto(t) {
+    navigator.clipboard.writeText(t);
+    alert("¡Copiado!");
+  }
+
+  function cerrarModal() {
+    if (intervalo) clearInterval(intervalo);
+    document.getElementById("modalPago").style.display = "none";
+  }
+
+  actualizarPrecioBTC();
+</script>
+</body>
+</html>
