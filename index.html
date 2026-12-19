@@ -11,7 +11,6 @@
       --card: #ffffff;
       --border: #cbd5e1;
       --primary: #0284c7;
-      --gold: #d97706;
       --green: #16a34a;
       --text: #0f172a;
       --muted: #475569;
@@ -42,6 +41,7 @@
       padding: 7px 14px; border-radius: 999px;
       font-weight: 700; font-size: 0.85rem;
       text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+      cursor: pointer;
     }
 
     .search-bar {
@@ -94,10 +94,10 @@
 
     .buy-btn {
       background: var(--primary); color: #fff;
-      text-decoration: none; text-align: center;
+      border: none; width: 100%;
       padding: 10px; border-radius: 8px;
       font-weight: 700; font-size: 0.9rem; margin-top: 6px;
-      display: block;
+      cursor: pointer;
     }
     .buy-btn:active { opacity: 0.9; }
 
@@ -109,9 +109,9 @@
   <header>
     <div class="nav-top">
       <div class="brand">⚡ Alara <span>3D</span> Store</div>
-      <a class="tg-btn" href="tg://resolve?domain=ExxelDigital">
+      <button class="tg-btn" onclick="openTelegram('')">
         ✈️ @ExxelDigital
-      </a>
+      </button>
     </div>
     <input type="text" id="searchInput" class="search-bar" placeholder="Buscar modelos 3D (ej. anillo, STL)..." />
   </header>
@@ -131,6 +131,23 @@
     const TELEGRAM_USER = "ExxelDigital";
     let allProducts = [];
     let currentCategory = "Todos";
+
+    function openTelegram(message) {
+      const encoded = message ? encodeURIComponent(message) : "";
+      const appUrl = encoded
+        ? `tg://resolve?domain=${TELEGRAM_USER}&text=${encoded}`
+        : `tg://resolve?domain=${TELEGRAM_USER}`;
+      const webFallback = encoded
+        ? `https://t.me{TELEGRAM_USER}?text=${encoded}`
+        : `https://t.me{TELEGRAM_USER}`;
+
+      window.location.href = appUrl;
+      setTimeout(() => {
+        if (!document.hidden) {
+          window.location.href = webFallback;
+        }
+      }, 1200);
+    }
 
     async function loadProducts() {
       const grid = document.getElementById("productGrid");
@@ -161,8 +178,8 @@
       }
 
       grid.innerHTML = filtered.map(p => {
-        const msg = encodeURIComponent(`Hola @${TELEGRAM_USER}, quiero comprar el modelo 3D: "${p.titulo}" ($${p.precio} USDT).`);
-        const tgLink = `tg://resolve?domain=${TELEGRAM_USER}&text=${msg}`;
+        const msg = `Hola @${TELEGRAM_USER}, quiero comprar el modelo 3D: "${p.titulo}" ($${p.precio} USDT).`;
+        const safeMsg = msg.replace(/'/g, "\\'");
 
         return `
           <article class="card">
@@ -184,9 +201,9 @@
                 <span class="price">$${p.precio} USDT</span>
                 <span class="crypto-note">o Satoshis (LN)</span>
               </div>
-              <a class="buy-btn" href="${tgLink}">
+              <button class="buy-btn" onclick="openTelegram('${safeMsg}')">
                 Comprar por Telegram
-              </a>
+              </button>
             </div>
           </article>
         `;
